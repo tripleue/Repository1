@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deutsch-Quiz A1.1 - Premium Design</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            /* Hintergrundbild: Eine schöne deutsche Altstadt (Rothenburg) */
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), 
+                        url('https://images.unsplash.com/photo-1467269204594-9661b134dd2b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .option-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background-color: #f0f7ff;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .correct {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46 !important;
+        }
+
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="glass-card w-full max-w-xl rounded-3xl p-6 md:p-10 fade-in">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <span class="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-600 text-xs font-bold uppercase tracking-wider mb-2">Sprachniveau A1.1</span>
+            <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Deutsch-Quiz</h1>
+            <div class="h-1 w-16 bg-blue-600 mx-auto mt-3 rounded-full"></div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="mb-8">
+            <div class="flex justify-between items-end mb-2">
+                <span id="question-count" class="text-sm font-bold text-gray-500">Frage 1 von 10</span>
+                <span id="progress-percent" class="text-xs font-semibold text-blue-600">0%</span>
+            </div>
+            <div class="w-full bg-gray-100 rounded-full h-3">
+                <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div id="quiz-content">
+            <div class="mb-8">
+                <h2 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 leading-tight">Lädt...</h2>
+            </div>
+
+            <div id="options-container" class="grid gap-4">
+                <!-- Options injected by JS -->
+            </div>
+
+            <div id="feedback" class="mt-6 hidden p-4 rounded-2xl font-medium text-sm md:text-base border-l-4"></div>
+
+            <button id="next-btn" class="mt-8 w-full bg-blue-600 text-white py-4 rounded-2xl font-bold text-lg hover:bg-blue-700 active:scale-95 transition-all shadow-lg shadow-blue-200 hidden">
+                Nächste Frage
+            </button>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-content" class="hidden text-center py-4">
+            <div class="relative inline-block mb-6">
+                <div class="absolute inset-0 bg-yellow-400 blur-2xl opacity-20 rounded-full"></div>
+                <span id="score-icon" class="relative text-7xl block">🏆</span>
+            </div>
+            
+            <h2 class="text-3xl font-black text-gray-900 mb-2">Großartig!</h2>
+            <p class="text-gray-600 text-lg mb-8">
+                Du hast <span id="correct-answers" class="text-blue-600 font-bold">0</span> von <span class="total-questions">10</span> richtig.
+            </p>
+            
+            <div id="score-message" class="mb-8 p-5 bg-blue-50 text-blue-800 rounded-2xl text-sm italic border border-blue-100"></div>
+            
+            <button onclick="restartQuiz()" class="w-full bg-gray-900 text-white py-4 rounded-2xl font-bold text-lg hover:bg-black transition-colors shadow-xl">
+                Erneut versuchen
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Wie ____ du?",
+                options: ["heißt", "heiße", "heißt du"],
+                correct: 0,
+                explanation: "Bei 'du' endet das Verb 'heißen' auf -t (heißt)."
+            },
+            {
+                question: "Woher kommen Sie? - Ich ____ aus Spanien.",
+                options: ["kommt", "komme", "kommen"],
+                correct: 1,
+                explanation: "Die Ich-Form von Verben endet meistens auf -e."
+            },
+            {
+                question: "Was ist das? - Das ist ____ Apfel.",
+                options: ["ein", "eine", "einen"],
+                correct: 0,
+                explanation: "Der Apfel ist maskulin. Nominativ unbestimmter Artikel: ein."
+            },
+            {
+                question: "Wie geht es dir? - ____ gut, danke!",
+                options: ["Mir", "Ich", "Mein"],
+                correct: 0,
+                explanation: "Man fragt 'Wie geht es dir?' und antwortet 'Mir geht es gut'."
+            },
+            {
+                question: "Wo ____ du? - In Berlin.",
+                options: ["wohnst", "wohnt", "wohnen"],
+                explanation: "Die Endung für 'du' ist fast immer -st.",
+                correct: 0
+            },
+            {
+                question: "Wie ist deine Telefonnummer? - Meine Nummer ____ 0176...",
+                options: ["bist", "sind", "ist"],
+                correct: 2,
+                explanation: "'Die Nummer' ist Singular (sie), also benutzt man 'ist'."
+            },
+            {
+                question: "Was trinken wir? - ____ Saft, bitte.",
+                options: ["Einen", "Ein", "Eine"],
+                correct: 0,
+                explanation: "Der Saft ist maskulin. Hier brauchen wir Akkusativ: einen Saft."
+            },
+            {
+                question: "Wie alt bist du? - Ich ____ 20 Jahre alt.",
+                options: ["habe", "bin", "ist"],
+                correct: 1,
+                explanation: "Im Deutschen nutzt man für das Alter das Verb 'sein'."
+            },
+            {
+                question: "Sprichst du Deutsch? - Ja, ein ____.",
+                options: ["bisschen", "viele", "gut"],
+                correct: 0,
+                explanation: "'Ein bisschen' bedeutet 'a little bit'."
+            },
+            {
+                question: "Ist das ____ Tasche? - Nein, das ist mein Rucksack.",
+                options: ["deine", "dein", "deinen"],
+                correct: 0,
+                explanation: "Die Tasche ist feminin, daher 'deine'."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionCount = document.getElementById('question-count');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercent = document.getElementById('progress-percent');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const quizContent = document.getElementById('quiz-content');
+        const resultsContent = document.getElementById('results-content');
+        const correctAnswersSpan = document.getElementById('correct-answers');
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            questionText.innerText = q.question;
+            questionCount.innerText = `Frage ${currentQuestionIndex + 1} von ${questions.length}`;
+            
+            const progress = (currentQuestionIndex / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressPercent.innerText = `${Math.round(progress)}%`;
+            
+            optionsContainer.innerHTML = '';
+            answered = false;
+            feedback.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            q.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.className = "option-btn w-full p-5 border-2 border-gray-100 rounded-2xl font-semibold text-gray-700 text-left bg-white shadow-sm";
+                button.onclick = () => selectOption(index);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+            answered = true;
+            
+            const q = questions[currentQuestionIndex];
+            const buttons = optionsContainer.getElementsByTagName('button');
+            
+            if (index === q.correct) {
+                buttons[index].classList.add('correct');
+                score++;
+                showFeedback(true, q.explanation);
+            } else {
+                buttons[index].classList.add('incorrect');
+                buttons[q.correct].classList.add('correct');
+                showFeedback(false, q.explanation);
+            }
+
+            for (let btn of buttons) {
+                btn.disabled = true;
+            }
+
+            nextBtn.classList.remove('hidden');
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.innerText = "Zum Ergebnis";
+            }
+        }
+
+        function showFeedback(isCorrect, text) {
+            feedback.classList.remove('hidden', 'bg-green-50', 'text-green-800', 'border-green-500', 'bg-red-50', 'text-red-800', 'border-red-500');
+            if (isCorrect) {
+                feedback.classList.add('bg-green-50', 'text-green-800', 'border-green-500');
+                feedback.innerHTML = `<strong>Richtig!</strong> <br> ${text}`;
+            } else {
+                feedback.classList.add('bg-red-50', 'text-red-800', 'border-red-500');
+                feedback.innerHTML = `<strong>Nicht ganz...</strong> <br> ${text}`;
+            }
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsContent.classList.remove('hidden');
+            progressBar.style.width = '100%';
+            progressPercent.innerText = '100%';
+            correctAnswersSpan.innerText = score;
+            document.querySelectorAll('.total-questions').forEach(s => s.innerText = questions.length);
+
+            const scoreMsg = document.getElementById('score-message');
+            const scoreIcon = document.getElementById('score-icon');
+            
+            if (score === questions.length) {
+                scoreMsg.innerText = "Unglaublich! Du hast alle Fragen perfekt beantwortet. Du bist bereit für das nächste Level!";
+                scoreIcon.innerText = "👑";
+            } else if (score >= 7) {
+                scoreMsg.innerText = "Hervorragende Leistung! Du hast die Grundlagen von A1.1 fest im Griff.";
+                scoreIcon.innerText = "🌟";
+            } else if (score >= 5) {
+                scoreMsg.innerText = "Gute Arbeit! Ein paar Dinge kannst du noch festigen, aber du bist auf einem sehr guten Weg.";
+                scoreIcon.innerText = "👍";
+            } else {
+                scoreMsg.innerText = "Aller Anfang ist schwer! Wiederhole die Lektionen noch einmal und versuche es erneut. Du schaffst das!";
+                scoreIcon.innerText = "💪";
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizContent.classList.remove('hidden');
+            resultsContent.classList.add('hidden');
+            nextBtn.innerText = "Nächste Frage";
+            loadQuestion();
+        }
+
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
